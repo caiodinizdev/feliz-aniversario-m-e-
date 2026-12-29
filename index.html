@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Mamãe — Dia das Mães</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=EB+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Great+Vibes&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose:        #b85470;
+    --rose-mid:    #d4788e;
+    --rose-light:  #e8a8b8;
+    --rose-pale:   #f5d5de;
+    --blush:       #fdeef2;
+    --cream:       #fdf8f5;
+    --dark:        #2e1520;
+    --dark-mid:    #5c2d3e;
+    --text:        #3a1c28;
+    --text-soft:   #7a4558;
+    --gold:        #c8a96a;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  #petal-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 4rem 2rem 7rem;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 90% 70% at 50% -10%, #f9ccd9 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 90% 90%, #f0bece 0%, transparent 55%),
+      radial-gradient(ellipse 40% 40% at 5%  80%, #fde8ee 0%, transparent 55%),
+      var(--cream);
+    z-index: -1;
+  }
+
+  .deco-rose {
+    position: absolute;
+    pointer-events: none;
+  }
+  .deco-tl { top: -70px; left: -70px; width: 400px; opacity: 0.1; transform: rotate(-18deg); }
+  .deco-br { bottom: -90px; right: -90px; width: 440px; opacity: 0.07; transform: rotate(162deg); }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    font-size: 0.63rem;
+    font-weight: 300;
+    letter-spacing: 0.48em;
+    text-transform: uppercase;
+    color: var(--rose-mid);
+    opacity: 0;
+    animation: rise 1s ease 0.4s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(5.5rem, 19vw, 12rem);
+    color: var(--dark-mid);
+    line-height: 0.92;
+    margin: 0.2rem 0 0;
+    opacity: 0;
+    animation: rise 1.4s cubic-bezier(0.16,1,0.3,1) 0.7s forwards;
+    text-shadow: 0 8px 48px rgba(184,84,112,0.16);
+  }
+
+  .hero-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 2.4rem auto;
+    width: min(340px, 78%);
+    opacity: 0;
+    animation: rise 1s ease 1.15s forwards;
+  }
+  .hero-rule::before, .hero-rule::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--rose-light));
+  }
+  .hero-rule::after { background: linear-gradient(to left, transparent, var(--rose-light)); }
+
+  .rule-flower {
+    width: 26px; height: 26px;
+    stroke: var(--rose-light); fill: none; stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+
+  .hero-sub {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text-soft);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.8;
+    opacity: 0;
+    animation: rise 1s ease 1.35s forwards;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.8rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+    opacity: 0;
+    animation: rise 1s ease 2.3s forwards;
+    color: var(--rose-light);
+  }
+  .hero-scroll span {
+    font-size: 0.59rem; letter-spacing: 0.32em; text-transform: uppercase; font-weight: 300;
+  }
+  .scroll-bar {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--rose-light), transparent);
+    animation: bar-pulse 2.2s ease-in-out infinite;
+  }
+
+  /* ── SHARED ── */
+  section { position: relative; z-index: 1; }
+  .wrap {
+    max-width: 800px; margin: 0 auto;
+    padding: clamp(5rem,10vw,8rem) clamp(1.8rem,6vw,3.5rem);
+  }
+
+  .label {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.61rem; letter-spacing: 0.42em; text-transform: uppercase;
+    font-weight: 300; color: var(--rose-mid); margin-bottom: 1.2rem;
+  }
+  .label::before {
+    content: ''; width: 36px; height: 1px; background: var(--rose-pale);
+  }
+
+  .heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem,6vw,3.8rem);
+    font-weight: 400; color: var(--dark-mid);
+    line-height: 1.12; margin-bottom: 2rem;
+  }
+  .heading em { font-style: italic; color: var(--rose); }
+
+  .body-text {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.1rem,2.4vw,1.3rem);
+    color: var(--text-soft); line-height: 1.95;
+  }
+
+  /* ── MEMORIES ── */
+  .sec-memory {
+    background:
+      radial-gradient(ellipse 70% 50% at 100% 60%, #fce4ee 0%, transparent 55%),
+      #fdf5f7;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.8rem; margin-top: 3.5rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 2.8rem 2.4rem 2.4rem;
+    border: 1px solid rgba(184,84,112,0.1);
+    position: relative; overflow: hidden;
+    transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease;
+    opacity: 0; transform: translateY(36px);
+  }
+  .card.in { animation: card-rise 0.75s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--rose-mid), transparent);
+  }
+  .card:hover { transform: translateY(-8px); box-shadow: 0 28px 60px rgba(184,84,112,0.13); }
+
+  .card-icon {
+    width: 38px; height: 38px;
+    stroke: var(--rose-mid); fill: none;
+    stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+    margin-bottom: 1.4rem; display: block;
+  }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem; font-weight: 500; color: var(--dark-mid);
+    margin-bottom: 0.8rem;
+  }
+  .card p {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.08rem; font-style: italic;
+    color: var(--text-soft); line-height: 1.88;
+  }
+
+  /* ── ADMIRATION ── */
+  .sec-admiration {
+    background: linear-gradient(145deg, #2a1019 0%, #5a263a 55%, #7a3a52 100%);
+  }
+  .sec-admiration .label  { color: var(--rose-light); }
+  .sec-admiration .label::before { background: rgba(232,160,176,0.3); }
+  .sec-admiration .heading { color: #f5d5de; }
+  .sec-admiration .heading em { color: var(--rose-pale); }
+  .sec-admiration .body-text { color: rgba(245,213,222,0.75); }
+
+  .traits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px,1fr));
+    gap: 1.3rem; margin-top: 3.5rem;
+  }
+
+  .trait {
+    border: 1px solid rgba(232,160,176,0.15);
+    border-radius: 14px; padding: 2rem 1.6rem; text-align: center;
+    background: rgba(255,255,255,0.04);
+    transition: background 0.35s, border-color 0.35s;
+    opacity: 0; transform: scale(0.92);
+  }
+  .trait.in { animation: scale-in 0.55s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .trait:hover { background: rgba(255,255,255,0.09); border-color: rgba(232,160,176,0.35); }
+
+  .trait-icon {
+    width: 34px; height: 34px;
+    stroke: var(--rose-light); fill: none;
+    stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+    margin: 0 auto 1rem; display: block;
+  }
+  .trait h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.06rem; font-weight: 500; color: #f5d5de; margin-bottom: 0.3rem;
+  }
+  .trait p {
+    font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 200; color: rgba(245,213,222,0.5);
+  }
+
+  /* ── LETTER ── */
+  .sec-letter {
+    background:
+      radial-gradient(ellipse 55% 55% at 15% 25%, #fce4ee 0%, transparent 55%),
+      var(--cream);
+  }
+
+  .letter-paper {
+    background: #fff;
+    border-radius: 22px;
+    padding: clamp(3rem,7vw,5.5rem) clamp(2.4rem,7vw,5rem);
+    box-shadow:
+      0 4px 30px rgba(184,84,112,0.07),
+      0 40px 80px rgba(184,84,112,0.05),
+      0 0 0 1px rgba(184,84,112,0.07);
+    position: relative; overflow: hidden;
+    margin-top: 3.5rem;
+    opacity: 0; transform: translateY(44px);
+    transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22,1,0.36,1);
+  }
+  .letter-paper.in { opacity: 1; transform: translateY(0); }
+
+  .letter-mark {
+    position: absolute;
+    top: 1.2rem; left: 2rem;
+    font-family: 'EB Garamond', serif;
+    font-size: 10rem; line-height: 1;
+    color: var(--rose-pale);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .letter-body {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+    font-weight: 400; color: var(--text);
+    line-height: 2.08;
+    position: relative; z-index: 1;
+    padding-top: 0.5rem;
+  }
+  .letter-body em { font-style: italic; color: var(--rose); }
+
+  .letter-divider {
+    margin: 3rem 0 2.5rem;
+    height: 1px;
+    background: linear-gradient(to right, var(--rose-pale), transparent 70%);
+  }
+
+  .letter-sig {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+  }
+  .sig-name {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.4rem,6vw,3.2rem);
+    color: var(--rose); line-height: 1;
+  }
+  .sig-date {
+    font-size: 0.67rem; letter-spacing: 0.22em; text-transform: uppercase;
+    font-weight: 300; color: var(--rose-light); padding-bottom: 0.2rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #fdf5f7;
+    text-align: center;
+    padding: 5rem 2rem 6rem;
+    position: relative; z-index: 1; overflow: hidden;
+  }
+  footer::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 110%, #f5c8d5 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .ornament {
+    display: flex; align-items: center; justify-content: center;
+    gap: 1.2rem; margin: 0 auto 2.2rem;
+    width: min(280px, 70%); position: relative;
+  }
+  .ornament::before, .ornament::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--rose-pale));
+  }
+  .ornament::after { background: linear-gradient(to left, transparent, var(--rose-pale)); }
+  .ornament-flower {
+    width: 20px; height: 20px;
+    fill: var(--rose-pale); flex-shrink: 0;
+  }
+
+  .footer-eyebrow {
+    font-size: 0.6rem; letter-spacing: 0.42em; text-transform: uppercase;
+    font-weight: 300; color: var(--rose-mid); margin-bottom: 1rem;
+    position: relative;
+  }
+  .footer-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(3.2rem, 10vw, 6rem);
+    color: var(--dark-mid); line-height: 1; position: relative;
+  }
+  .footer-sub {
+    font-family: 'EB Garamond', serif;
+    font-style: italic; font-size: 1.05rem;
+    color: var(--rose-mid); margin-top: 1.2rem;
+    letter-spacing: 0.06em; position: relative;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes card-rise {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes bar-pulse {
+    0%,100% { opacity: 0.35; transform: scaleY(1); }
+    50%      { opacity: 1;   transform: scaleY(1.1); }
+  }
+
+  @media (max-width: 560px) {
+    .traits { grid-template-columns: 1fr 1fr; }
+    .letter-sig { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+    .letter-mark { font-size: 6rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="petal-canvas"></canvas>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- decorative rose outline — top left -->
+  <svg class="deco-rose deco-tl" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#b85470" stroke-width="0.8">
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(0   200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(30  200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(60  200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(90  200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(120 200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(150 200 190)"/>
+    <ellipse cx="200" cy="190" rx="58" ry="28" transform="rotate(15  200 190)"/>
+    <ellipse cx="200" cy="190" rx="58" ry="28" transform="rotate(75  200 190)"/>
+    <ellipse cx="200" cy="190" rx="58" ry="28" transform="rotate(135 200 190)"/>
+    <circle  cx="200" cy="190" r="20"/>
+    <path d="M200 360 Q212 300 200 190 Q188 300 200 360" stroke-width="0.7"/>
+    <path d="M200 360 Q244 325 222 278" stroke-width="0.65"/>
+    <path d="M200 360 Q156 325 178 278" stroke-width="0.65"/>
+  </svg>
+
+  <!-- decorative rose outline — bottom right -->
+  <svg class="deco-rose deco-br" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#b85470" stroke-width="0.8">
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(0   200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(30  200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(60  200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(90  200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(120 200 190)"/>
+    <ellipse cx="200" cy="190" rx="85" ry="42" transform="rotate(150 200 190)"/>
+    <circle  cx="200" cy="190" r="20"/>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Feliz Dia das Mães</p>
+    <h1 class="hero-title">Mamãe</h1>
+
+    <div class="hero-rule">
+      <svg class="rule-flower" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="13" cy="13" r="2.8"/>
+        <ellipse cx="13" cy="6.5" rx="2.2" ry="4.5" transform="rotate(0   13 13)"/>
+        <ellipse cx="13" cy="6.5" rx="2.2" ry="4.5" transform="rotate(60  13 13)"/>
+        <ellipse cx="13" cy="6.5" rx="2.2" ry="4.5" transform="rotate(120 13 13)"/>
+        <ellipse cx="13" cy="6.5" rx="2.2" ry="4.5" transform="rotate(180 13 13)"/>
+        <ellipse cx="13" cy="6.5" rx="2.2" ry="4.5" transform="rotate(240 13 13)"/>
+        <ellipse cx="13" cy="6.5" rx="2.2" ry="4.5" transform="rotate(300 13 13)"/>
+      </svg>
+    </div>
+
+    <p class="hero-sub">Existem amores que não cabem em palavras — o seu é um deles. Uma guerreira, a minha maior inspiração.</p>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-bar"></div>
+    <span>Continuar</span>
+  </div>
+</section>
+
+
+<!-- ══ MEMÓRIAS ══ -->
+<section class="sec-memory">
+  <div class="wrap">
+    <p class="label">Memórias que carrego</p>
+    <h2 class="heading">Momentos que <em>nunca</em> vou esquecer</h2>
+    <p class="body-text">Em cada detalhe do meu dia, existe um pouco de você — nos sabores que aprendi a amar, na força que encontrei ao seu lado e nos gestos que moldaram quem eu sou.</p>
+
+    <div class="cards">
+      <div class="card">
+        <!-- kitchen icon -->
+        <svg class="card-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 32h26M10 32v-7a10 10 0 0 1 20 0v7"/>
+          <path d="M20 13 Q17 9 20 5.5 Q23 9 20 13" stroke-width="1.2"/>
+          <path d="M15 15 Q13 12 15 9.5 Q17 12 15 15" stroke-width="1.1"/>
+          <path d="M25 15 Q23 12 25 9.5 Q27 12 25 15" stroke-width="1.1"/>
+        </svg>
+        <h3>Na cozinha com você</h3>
+        <p>O cheiro da comida quentinha, as receitas passadas de mãe para filho — os segredos que só existem naquele espaço que é só nosso.</p>
+      </div>
+
+      <div class="card">
+        <!-- strength / dumbbell icon -->
+        <svg class="card-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <line x1="13" y1="20" x2="27" y2="20"/>
+          <rect x="6"  y="14.5" width="7" height="11" rx="2.5"/>
+          <rect x="27" y="14.5" width="7" height="11" rx="2.5"/>
+          <rect x="3"  y="16.5" width="3" height="7"  rx="1.5"/>
+          <rect x="34" y="16.5" width="3" height="7"  rx="1.5"/>
+        </svg>
+        <h3>Treinando juntos</h3>
+        <p>Cada esforço ao seu lado me ensinou que a força não é só do corpo — é da alma, e a sua transborda em tudo que você faz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ ADMIRAÇÃO ══ -->
+<section class="sec-admiration">
+  <div class="wrap">
+    <p class="label">O que te admiro</p>
+    <h2 class="heading">Minha maior <em>inspiração</em></h2>
+    <p class="body-text">A dedicação e o esforço que você coloca em absolutamente tudo que faz me ensinaram o que significa dar o melhor de si — todos os dias, sem exceção.</p>
+
+    <div class="traits">
+      <div class="trait">
+        <svg class="trait-icon" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 3 L29 8.5V19C29 26 17 31 17 31C17 31 5 26 5 19V8.5Z"/>
+          <path d="M12 17l3.5 3.5L22 13" stroke-width="1.5"/>
+        </svg>
+        <h4>Guerreira</h4>
+        <p>a palavra que te define</p>
+      </div>
+      <div class="trait">
+        <svg class="trait-icon" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="17,3 20,12 30,12 22,18.5 25,28 17,22 9,28 12,18.5 4,12 14,12"/>
+        </svg>
+        <h4>Dedicação</h4>
+        <p>em tudo que faz</p>
+      </div>
+      <div class="trait">
+        <svg class="trait-icon" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 31C9 31 5.5 25 7.5 19.5C8.5 16 11.5 14 11.5 14C11.5 20 15 21 15 21C13 16.5 15 10.5 19 6.5C19 13 23 15 23 20C27 16 24.5 9 22.5 6C28.5 10 30 17 26 24C24 28.5 20.5 31 17 31Z"/>
+        </svg>
+        <h4>Esforço</h4>
+        <p>sem jamais desistir</p>
+      </div>
+      <div class="trait">
+        <svg class="trait-icon" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 28C17 28 4 20 4 12A6.5 6.5 0 0 1 17 10A6.5 6.5 0 0 1 30 12C30 20 17 28 17 28Z"/>
+        </svg>
+        <h4>Amor</h4>
+        <p>que não tem medida</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ CARTA ══ -->
+<section class="sec-letter">
+  <div class="wrap">
+    <p class="label">Uma carta do coração</p>
+    <h2 class="heading">Para você, <em>Mamãe</em></h2>
+
+    <div class="letter-paper">
+      <div class="letter-mark">&ldquo;</div>
+
+      <p class="letter-body">
+        Muito obrigado por ser a melhor mãe de todas.<br><br>
+        Cada coisa que eu sei, cada valor que carrego, cada conquista que alcancei — tudo tem você em algum lugar. Você me ensinou que a vida se enfrenta de peito aberto, com garra e com amor.<br><br>
+        Você é o amor da minha vida e a minha maior inspiração. Onde eu for, o que eu fizer, vou carregar o seu exemplo como bússola — porque é impossível errar o caminho quando se tem uma mãe guerreira como você apontando a direção.<br><br>
+        Hoje e sempre: <em>obrigado por existir.</em>
+      </p>
+
+      <div class="letter-divider"></div>
+
+      <div class="letter-sig">
+        <div class="sig-name">Caio</div>
+        <div class="sig-date">com todo o meu amor &nbsp;&middot;&nbsp; Dia das Mães 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="ornament">
+    <svg class="ornament-flower" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(0   11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(60  11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(120 11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(180 11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(240 11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(300 11 11)"/>
+      <circle  cx="11" cy="11" r="2.5"/>
+    </svg>
+  </div>
+
+  <p class="footer-eyebrow">para sempre e além</p>
+  <p class="footer-title">Te amo, Mamãe</p>
+  <p class="footer-sub">hoje, amanhã e para sempre</p>
+
+  <div class="ornament" style="margin-top:3rem; margin-bottom:0">
+    <svg class="ornament-flower" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(0   11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(60  11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(120 11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(180 11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(240 11 11)"/>
+      <ellipse cx="11" cy="5.5" rx="2" ry="4" transform="rotate(300 11 11)"/>
+      <circle  cx="11" cy="11" r="2.5"/>
+    </svg>
+  </div>
+</footer>
+
+
+<script>
+/* ── PETALS ── */
+const canvas = document.getElementById('petal-canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, petals = [];
+
+function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+
+const COLS = ['#e8a8b8','#f5c8d5','#d4788e','#f0b5c5','#fce4ee','#c88098','#f9d0dc'];
+
+function mkPetal() {
+  return {
+    x: Math.random() * W, y: -20,
+    rx: 6 + Math.random() * 7, ry: 3 + Math.random() * 4,
+    vx: (Math.random() - 0.5) * 1.0,
+    vy: 0.5 + Math.random() * 1.0,
+    angle: Math.random() * Math.PI * 2,
+    spin:  (Math.random() - 0.5) * 0.05,
+    wobble: Math.random() * Math.PI * 2,
+    ws: 0.016 + Math.random() * 0.016,
+    alpha: 0.22 + Math.random() * 0.4,
+    color: COLS[Math.random() * COLS.length | 0],
+  };
+}
+
+for (let i = 0; i < 30; i++) { const p = mkPetal(); p.y = Math.random() * H; petals.push(p); }
+
+function draw(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+  ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(0, -p.ry);
+  ctx.bezierCurveTo( p.rx, -p.ry,  p.rx, p.ry, 0, p.ry);
+  ctx.bezierCurveTo(-p.rx,  p.ry, -p.rx,-p.ry, 0,-p.ry);
+  ctx.fill(); ctx.restore();
+}
+
+(function loop() {
+  ctx.clearRect(0, 0, W, H);
+  petals.forEach((p, i) => {
+    p.wobble += p.ws;
+    p.x += p.vx + Math.sin(p.wobble) * 0.5;
+    p.y += p.vy; p.angle += p.spin;
+    draw(p);
+    if (p.y > H + 20) petals[i] = mkPetal();
+  });
+  if (petals.length < 58 && Math.random() < 0.022) petals.push(mkPetal());
+  requestAnimationFrame(loop);
+})();
+
+/* ── SCROLL REVEAL ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const delay = parseFloat(e.target.dataset.delay || 0) * 1000;
+    setTimeout(() => e.target.classList.add('in'), delay);
+    io.unobserve(e.target);
+  });
+}, { threshold: 0.18 });
+
+document.querySelectorAll('.card, .trait').forEach((el, i) => {
+  el.dataset.delay = (i * 0.13).toFixed(2);
+  io.observe(el);
+});
+document.querySelectorAll('.letter-paper').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
